@@ -37,12 +37,20 @@ def _read_settings() -> dict:
         return {}
 
 
-def _save_edition(edition: str) -> None:
+def _save_settings(settings: dict) -> None:
     path = _config_file()
     path.parent.mkdir(parents=True, exist_ok=True)
-    settings = _read_settings()
-    settings.update({"edition": edition, "setup_version": __version__})
     path.write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
+
+
+def _save_edition(edition: str) -> None:
+    settings = _read_settings()
+    settings.update({
+        "edition": edition,
+        "setup_version": __version__,
+        "auto_update": settings.get("auto_update", True),
+    })
+    _save_settings(settings)
 
 
 def _supported_editions():
@@ -116,6 +124,12 @@ def main(argv=None):
         "status", help="Show the configured OpenXR runtime manifest"
     )
 
+    p_update = sub.add_parser("update", help="Check or install the latest stable GitHub release")
+    p_update.add_argument(
+        "action", choices=["check", "install", "enable", "disable"],
+        nargs="?", default="check",
+    )
+
     parser.add_argument("--device", default="generic", help="Device profile name")
     parser.add_argument("--debug", action="store_true", help="Open the local debugger")
     args = parser.parse_args(argv)
@@ -136,7 +150,34 @@ def main(argv=None):
         else:
             print(settings.get("edition", "Not configured. Run: virtualvr setup"))
         return 0
-    if args.command == "profiles":
+    if args.command == "update":
+        if args.action in ("enable", "disable"):
+            settings = _read_settings()
+            settings["auto_update"] = args.action == "enable"
+            _save_settings(settings)
+            print(f"Automatic updates: {'enabled' if settings['auto_update'] else 'disabled'}")
+            return 0
+
+        from .update import check_for_updates, install_update
+        status = check_for_updates(__version__)
+        if args.action == "check":
+            print(json.dumps(status, indent=2))
+            return 0 if status["error"] is None else 2
+        if status["error"]:
+            print(status["error"])
+            return 2
+        if not status["update_available"]:
+            print(f"VirtualVR-Py {__version__} is already up to date.")
+            return 0
+        print(f"Installing VirtualVR-Py {status['latest_version']} from PyPI...")
+        result = install_update(status["latest_version"])
+        if result.returncode != 0:
+            print("Update failed. Your current installation was left in place.")
+            return result.returncode or 1
+        print("Update installed. Restart VirtualVR-Py to use the new version.")
+        return 0
+
+    if args.command == "profiles":    if args.command == "profiles":
         if args.action == "show":
             if not args.name:
                 parser.error("profiles show requires a profile name")
@@ -148,6 +189,9 @@ def main(argv=None):
             print("All entries are simulation-reference profiles, not hardware connections.")
         return 0
     if args.command == "info":
+        print(json.dumps({
+            "version": __version__,
+            "auto_update": _read_settings().get("auto_update", True),    if args.command == "info":
         print(json.dumps({
             "version": __version__,
             "os": platform.platform(),
@@ -176,7 +220,26 @@ def main(argv=None):
         print("System changes: none")
         return 0
 
-    from .application import VirtualVR
+    # Only simulator launches perform an automatic update check.
+    settings = _read_settings()
+    if settings.get("auto_update", True) and os.environ.get("VIRTUALVR_NO_UPDATE_CHECK") != "1":
+        from .update import check_for_updates, install_update
+        update_status = check_for_updates(__version__)
+        if update_status["error"]:
+            print(f"Update check skipped: {update_status['error']}")
+        elif update_status["update_available"]:
+            target = update_status["latest_version"]
+            print(f"VirtualVR-Py {target} is available; updating before launch...")
+            result = install_update(target)
+            if result.returncode != 0:
+                print("Automatic update failed. The simulator was not started with the old version.")
+                print("Retry with: virtualvr update install")
+                return result.returncode or 1
+            print("Update installed. Restarting VirtualVR-Py...")
+            launch_args = list(argv) if argv is not None else sys.argv[1:]
+            os.execv(sys.executable, [sys.executable, "-m", "virtualvr.cli", *launch_args])
+
+    from .application import VirtualVR    from .application import VirtualVR
     app = VirtualVR(device=args.device, debug=args.debug)
     app.start()
     if not args.debug:
