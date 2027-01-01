@@ -2,6 +2,8 @@
 -- Load visionxr_core.dll / libvisionxr_core.so / libvisionxr_core.dylib first.
 local ffi = require("ffi")
 ffi.cdef[[
+typedef unsigned int uint32_t;
+typedef int int32_t;
 typedef struct vxr_context vxr_context;
 uint32_t vxr_abi_version(void);
 vxr_context *vxr_create(void);
