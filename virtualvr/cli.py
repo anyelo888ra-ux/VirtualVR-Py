@@ -9,6 +9,7 @@ from pathlib import Path
 from . import __version__
 from .core.device_profiles import load_profile
 from .runtime.runtime_manager import RuntimeManager
+from .integrations import get_integration, list_integrations, validate_registry
 
 EDITIONS = {
     "windows": ("personal", "business"),
@@ -130,6 +131,13 @@ def main(argv=None):
     openxr_actions.add_parser("status", help="Show the configured OpenXR runtime manifest")
     openxr_actions.add_parser("validate", help="Validate manifest fields and runtime library path")
 
+    p_games = sub.add_parser("games", help="Inspect planned game and engine integration targets")
+    games_actions = p_games.add_subparsers(dest="games_action", required=True)
+    games_actions.add_parser("list", help="List integration targets and their current status")
+    p_games_inspect = games_actions.add_parser("inspect", help="Show integration requirements")
+    p_games_inspect.add_argument("integration_id")
+    games_actions.add_parser("validate", help="Validate the integration metadata registry")
+
     p_update = sub.add_parser("update", help="Check or install the latest stable GitHub release")
     p_update.add_argument(
         "action", choices=["check", "install", "enable", "disable"],
@@ -155,6 +163,25 @@ def main(argv=None):
             print(f"Edition preference changed to: {target}")
         else:
             print(settings.get("edition", "Not configured. Run: virtualvr setup"))
+        return 0
+    if args.command == "games":
+        if args.games_action == "validate":
+            errors = validate_registry()
+            for error in errors:
+                print(f"[ERROR] {error}")
+            if not errors:
+                print(f"Validated {len(list_integrations())} integration targets.")
+            return 1 if errors else 0
+        if args.games_action == "inspect":
+            try:
+                print(json.dumps(get_integration(args.integration_id), indent=2))
+            except KeyError as exc:
+                print(str(exc))
+                return 2
+            return 0
+        for item in list_integrations():
+            print(f"{item['id']} [{item['status']}] — {item['name']}")
+        print("These are planned targets, not verified VirtualVR-Py integrations.")
         return 0
     if args.command == "update":
         if args.action in ("enable", "disable"):
