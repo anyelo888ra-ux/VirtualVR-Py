@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.0 - 2026-12-31
+
+- Declared the first 1.0.0 stable API milestone for the local Python simulation SDK.
+- Added lifecycle subscriptions: `on_connect` and `on_disconnect`.
+- Added pose update subscriptions with `on_pose` and `set_head_pose()`.
+- Added validated button event injection and `release_button()`.
+- Exposed simulator input state through the high-level SDK facade.
+- Ensured repeated start/stop calls do not duplicate lifecycle events.
+- Expanded documentation for device profiles, operating-system scope, OpenXR limitations, and existing VR application paths.
+- Clarified that Quest 2, Quest 3, and Vision Pro/visionOS are simulation-reference profiles, not hardware integrations.
+- Added automated tests for lifecycle, input, pose events, and invalid input.
+- Kept native OpenXR runtime, C/C++/C#/Lua bindings, physical tracking, and game integration explicitly out of scope for this release.
+
 ## 0.2.1 - 2026-12-31
 
 - Fixed the package and CLI version mismatch.
