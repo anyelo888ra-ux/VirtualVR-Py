@@ -22,7 +22,8 @@ def _version_tuple(value: str) -> tuple[int, ...]:
     match = re.search(r"(\d+(?:\.\d+){1,3})", str(value))
     if not match:
         raise ValueError(f"Invalid release version: {value!r}")
-    return tuple(int(part) for part in match.group(1).split("."))
+    parts = tuple(int(part) for part in match.group(1).split("."))
+    return parts + (0,) * (4 - len(parts))
 
 
 def is_newer_version(candidate: str, current: str) -> bool:
@@ -46,6 +47,8 @@ def latest_release(timeout: float = 3.0) -> dict:
     except (HTTPError, URLError, TimeoutError, OSError, ValueError) as exc:
         raise RuntimeError(f"Could not check GitHub releases: {exc}") from exc
 
+    if not isinstance(release, dict):
+        raise RuntimeError("GitHub returned an invalid release response.")
     if release.get("draft") or release.get("prerelease"):
         raise RuntimeError("GitHub did not return a stable published release.")
 
