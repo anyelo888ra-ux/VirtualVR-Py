@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from . import __version__
+from .core.device_profiles import load_profile
 from .runtime.runtime_manager import RuntimeManager
 
 EDITIONS = {
@@ -14,6 +15,8 @@ EDITIONS = {
     "linux": ("business-server",),
     "darwin": (),
 }
+
+PROFILE_NAMES = ("generic", "quest2", "quest3", "visionpro")
 
 
 def _config_file() -> Path:
@@ -28,7 +31,8 @@ def _config_file() -> Path:
 def _read_settings() -> dict:
     path = _config_file()
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
     except (OSError, json.JSONDecodeError):
         return {}
 
@@ -62,6 +66,10 @@ def setup(non_interactive=False) -> int:
     system = platform.system().lower()
     print(f"VirtualVR-Py {__version__} setup")
     print(f"Detected OS: {platform.system()} ({platform.machine()})")
+    print(f"Python: {sys.version.split()[0]}")
+    if sys.version_info < (3, 10):
+        print("Python 3.10 or newer is required.")
+        return 2
     if system == "windows":
         edition = _choose_windows_edition(non_interactive)
     elif system == "linux":
@@ -77,7 +85,9 @@ def setup(non_interactive=False) -> int:
     _save_edition(edition)
     print(f"Selected edition: {edition}")
     print(f"Configuration saved to: {_config_file()}")
-    print("Setup only saves the edition preference; it does not install drivers,")
+    print("Python environment check: passed")
+    print("Bundled device profiles: available")
+    print("Setup saves preferences only; it does not install drivers,")
     print("enable an OpenXR runtime, or change privileged system settings.")
     return 0
 
@@ -96,6 +106,10 @@ def main(argv=None):
 
     sub.add_parser("info", help="Show platform and installation information")
     sub.add_parser("doctor", help="Run non-invasive environment diagnostics")
+
+    p_profiles = sub.add_parser("profiles", help="List or inspect simulation-reference profiles")
+    p_profiles.add_argument("action", choices=["list", "show"], nargs="?", default="list")
+    p_profiles.add_argument("name", nargs="?", choices=PROFILE_NAMES)
 
     p_openxr = sub.add_parser("openxr", help="Inspect OpenXR runtime configuration")
     p_openxr.add_subparsers(dest="openxr_action", required=True).add_parser(
@@ -122,14 +136,28 @@ def main(argv=None):
         else:
             print(settings.get("edition", "Not configured. Run: virtualvr setup"))
         return 0
+    if args.command == "profiles":
+        if args.action == "show":
+            if not args.name:
+                parser.error("profiles show requires a profile name")
+            print(json.dumps(load_profile(args.name), indent=2))
+        else:
+            for name in PROFILE_NAMES:
+                profile = load_profile(name)
+                print(f"{name}: {profile.get('display_name', name)}")
+            print("All entries are simulation-reference profiles, not hardware connections.")
+        return 0
     if args.command == "info":
         print(json.dumps({
             "version": __version__,
             "os": platform.platform(),
-            "machine": platform.machine(),
+            "system": platform.system(),
+            "architecture": platform.machine(),
             "python": sys.version.split()[0],
+            "python_supported": sys.version_info >= (3, 10),
             "edition": _read_settings().get("edition", "not-configured"),
             "config": str(_config_file()),
+            "profiles": list(PROFILE_NAMES),
         }, indent=2))
         return 0
     if args.command == "openxr":
@@ -141,8 +169,10 @@ def main(argv=None):
         print(f"OS: {platform.system()} | Architecture: {platform.machine()}")
         print(f"Python: {sys.version.split()[0]} (requires 3.10+)")
         print(f"Edition: {_read_settings().get('edition', 'not configured')}")
+        print(f"Bundled profiles: {len(PROFILE_NAMES)}")
         print(f"OpenXR runtime manifest: {'found' if status['runtime_manifest_found'] else 'not found'}")
         print("VirtualVR native OpenXR runtime: not implemented")
+        print("Physical headset connection: not implemented")
         print("System changes: none")
         return 0
 
