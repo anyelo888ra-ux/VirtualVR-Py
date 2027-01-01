@@ -117,11 +117,11 @@ virtualvr openxr status
 
 OpenXR is the API applications use to communicate with an XR runtime. VirtualVR-Py can inspect selected runtime manifest metadata, but it does not implement or register its own runtime, load native runtime libraries, submit frames, or expose simulated devices to OpenXR applications.
 
-A future native runtime requires a native implementation, graphics/session lifecycle, tracking and input, a runtime manifest, validation, and compatibility testing. See [OpenXR status and roadmap](docs/openxr.md).
+A future native runtime requires a native implementation, graphics/session lifecycle, tracking and input, a runtime manifest, validation, and compatibility testing. See [OpenXR status and roadmap](docs/openxr.md) and the [native/multilanguage roadmap](docs/roadmap.md).
 
 ## Existing VR applications (not VirtualVR-Py integrations)
 
-The following software has its own VR support routes. This list is informational and **does not mean VirtualVR-Py currently works with these applications**.
+The following software has its own VR support routes. These are future integration targets; this list is informational and **does not mean VirtualVR-Py currently works with these applications**.
 
 | Software | Existing VR route | VirtualVR-Py integration |
 |---|---|---|
