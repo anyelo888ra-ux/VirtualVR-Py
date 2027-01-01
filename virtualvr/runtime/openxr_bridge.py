@@ -54,30 +54,62 @@ class OpenXRBridge:
         result = {
             "native_bridge_available": False,
             "runtime_manifest_found": False,
+            "runtime_manifest_valid": False,
             "manifest_path": str(manifest_path) if manifest_path else None,
             "runtime_name": None,
             "runtime_library": None,
             "runtime_library_exists": None,
+            "validation_errors": [],
             "error": discovery_error,
             "note": "Discovery only; VirtualVR-Py is not an OpenXR runtime.",
         }
         if manifest_path is None:
+            if discovery_error:
+                result["validation_errors"].append(discovery_error)
             return result
 
         try:
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-            runtime = manifest.get("runtime", {})
+            if not isinstance(manifest, dict):
+                raise ValueError("The manifest root must be a JSON object.")
+            runtime = manifest.get("runtime")
+            if not isinstance(runtime, dict):
+                raise ValueError("The manifest must contain a runtime object.")
+
+            name = runtime.get("name")
             library = runtime.get("library_path")
-            library_path = Path(os.path.expandvars(library)).expanduser() if library else None
+            errors = []
+            if not isinstance(name, str) or not name.strip():
+                errors.append("runtime.name must be a non-empty string.")
+            if not isinstance(library, str) or not library.strip():
+                errors.append("runtime.library_path must be a non-empty string.")
+
+            library_path = (
+                Path(os.path.expandvars(library)).expanduser()
+                if isinstance(library, str) and library.strip()
+                else None
+            )
+            library_exists = (
+                library_path.is_file()
+                if library_path and library_path.is_absolute()
+                else None
+            )
+            if library_exists is False:
+                errors.append("The configured runtime library does not exist.")
+
             result.update({
                 "runtime_manifest_found": True,
-                "runtime_name": runtime.get("name"),
+                "runtime_manifest_valid": not errors,
+                "runtime_name": name if isinstance(name, str) else None,
                 "runtime_library": str(library_path) if library_path else None,
-                "runtime_library_exists": library_path.is_file() if library_path and library_path.is_absolute() else None,
-                "error": None,
+                "runtime_library_exists": library_exists,
+                "validation_errors": errors,
+                "error": "; ".join(errors) if errors else None,
             })
-        except (OSError, json.JSONDecodeError, AttributeError, TypeError) as exc:
-            result["error"] = f"Could not read runtime manifest: {exc}"
+        except (OSError, json.JSONDecodeError, AttributeError, TypeError, ValueError) as exc:
+            message = f"Could not read runtime manifest: {exc}"
+            result["error"] = message
+            result["validation_errors"] = [message]
         return result
 
     def start(self):
