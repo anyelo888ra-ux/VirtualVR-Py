@@ -64,7 +64,7 @@ All poses and inputs in this example are simulated in the Python process. No phy
 - **Pose simulation:** `set_head_pose()`, `headset.get_pose()`, `on_pose`.
 - **Controller state:** left and right controller data structures.
 - **Typed data models:** `Pose`, `Vector3`, and `ControllerState`.
-- **Profiles:** generic, Meta Quest 2, Meta Quest 3, and Apple Vision Pro reference profiles.
+- **Profiles:** generic, Meta Quest 2, Meta Quest 3, and Apple Vision Pro reference profiles; the SDK validates profile IDs when constructing `VirtualVR` and exposes the selected metadata as `vr.profile`.
 - **Diagnostics:** OS/Python information and read-only OpenXR manifest discovery.
 - **Debugger:** optional local debug window (`debug=True`).
 
