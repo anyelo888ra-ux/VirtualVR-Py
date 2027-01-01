@@ -1,0 +1,9 @@
+{
+  "id": "generic",
+  "display_name": "Generic Virtual Headset",
+  "reference_resolution": [1920, 1080],
+  "refresh_rate_hz": 90,
+  "tracking": ["head", "left_controller", "right_controller"],
+  "profile_type": "simulation_reference",
+  "runtime_available": false
+}
