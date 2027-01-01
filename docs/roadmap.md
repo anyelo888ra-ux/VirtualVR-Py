@@ -8,8 +8,8 @@ VirtualVR-Py remains the Python SDK and developer toolkit. **VisionXR** is the n
 |---|---|---|
 | 0.4.0 — Native Core C/C++ | **Core foundation implemented** | C ABI, lifecycle, simulated head pose, button state, CMake build, C and C++ smoke tests. Python extension and production hardening remain. |
 | 0.5.0 — SDK C, C++, C# and Lua | **Starter SDKs implemented** | C header, C++ RAII wrapper, C# P/Invoke starter, LuaJIT FFI starter. Full API parity, packaging, examples and cross-platform CI remain. |
-| VisionXR OpenXR runtime | **Not implemented** | Architecture documented. Loader-facing OpenXR entry points, sessions, graphics swapchains, frame submission, tracking, actions, manifest/install lifecycle and conformance remain. |
-| Real game integration | **Not implemented** | Adapter contract and verification policy documented. No game adapter is shipped or verified. |
+| VisionXR OpenXR runtime | **Session model foundation implemented** | Native lifecycle/frame-order model and tests added. Still no OpenXR loader entry points, graphics swapchains, frame submission, tracking, actions, manifest/install lifecycle or conformance. |
+| Real game integration | **Registry and CLI foundation implemented** | Declarative target registry, requirements, validation, and `virtualvr games` commands added. No game adapter is shipped or verified. |
 
 ## Native Core 0.4.0
 
