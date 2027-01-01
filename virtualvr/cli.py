@@ -1,11 +1,13 @@
 """VirtualVR-Py command-line interface and first-run edition selector."""
 import argparse
 import json
+import os
 import platform
 import sys
 from pathlib import Path
 
 from . import __version__
+from .runtime.runtime_manager import RuntimeManager
 
 EDITIONS = {
     "windows": ("personal", "business"),
@@ -17,11 +19,8 @@ EDITIONS = {
 def _config_file() -> Path:
     system = platform.system().lower()
     if system == "windows":
-        root = Path.home() / "AppData" / "Roaming"
-        if "APPDATA" in __import__("os").environ:
-            root = Path(__import__("os").environ["APPDATA"])
+        root = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming"))
     else:
-        import os
         root = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
     return root / "virtualvr" / "settings.json"
 
@@ -43,8 +42,7 @@ def _save_edition(edition: str) -> None:
 
 
 def _supported_editions():
-    system = platform.system().lower()
-    return EDITIONS.get(system, ())
+    return EDITIONS.get(platform.system().lower(), ())
 
 
 def _choose_windows_edition(non_interactive: bool) -> str:
@@ -88,13 +86,22 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="virtualvr", description="VirtualVR-Py simulator toolkit")
     parser.add_argument("--version", action="version", version=f"VirtualVR-Py {__version__}")
     sub = parser.add_subparsers(dest="command")
+
     p_setup = sub.add_parser("setup", help="Detect your OS and select the supported edition")
     p_setup.add_argument("--yes", action="store_true", help="Use safe defaults without prompting")
+
     p_edition = sub.add_parser("edition", help="Show or change the selected edition")
     p_edition.add_argument("action", choices=["show", "switch"], nargs="?", default="show")
     p_edition.add_argument("--to", choices=["personal", "business", "business-server"])
+
     sub.add_parser("info", help="Show platform and installation information")
     sub.add_parser("doctor", help="Run non-invasive environment diagnostics")
+
+    p_openxr = sub.add_parser("openxr", help="Inspect OpenXR runtime configuration")
+    p_openxr.add_subparsers(dest="openxr_action", required=True).add_parser(
+        "status", help="Show the configured OpenXR runtime manifest"
+    )
+
     parser.add_argument("--device", default="generic", help="Device profile name")
     parser.add_argument("--debug", action="store_true", help="Open the local debugger")
     args = parser.parse_args(argv)
@@ -116,17 +123,26 @@ def main(argv=None):
             print(settings.get("edition", "Not configured. Run: virtualvr setup"))
         return 0
     if args.command == "info":
-        print(json.dumps({"version": __version__, "os": platform.platform(),
-                          "machine": platform.machine(), "python": sys.version.split()[0],
-                          "edition": _read_settings().get("edition", "not-configured"),
-                          "config": str(_config_file())}, indent=2))
+        print(json.dumps({
+            "version": __version__,
+            "os": platform.platform(),
+            "machine": platform.machine(),
+            "python": sys.version.split()[0],
+            "edition": _read_settings().get("edition", "not-configured"),
+            "config": str(_config_file()),
+        }, indent=2))
+        return 0
+    if args.command == "openxr":
+        print(json.dumps(RuntimeManager().openxr_status(), indent=2))
         return 0
     if args.command == "doctor":
+        status = RuntimeManager().openxr_status()
         print(f"VirtualVR-Py {__version__} diagnostics")
         print(f"OS: {platform.system()} | Architecture: {platform.machine()}")
         print(f"Python: {sys.version.split()[0]} (requires 3.10+)")
         print(f"Edition: {_read_settings().get('edition', 'not configured')}")
-        print("OpenXR runtime: not provided by this Python package")
+        print(f"OpenXR runtime manifest: {'found' if status['runtime_manifest_found'] else 'not found'}")
+        print("VirtualVR native OpenXR runtime: not implemented")
         print("System changes: none")
         return 0
 
@@ -138,10 +154,6 @@ def main(argv=None):
                           "runtime": "local-simulation"}, indent=2))
         app.stop()
     return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
 
 
 if __name__ == "__main__":
