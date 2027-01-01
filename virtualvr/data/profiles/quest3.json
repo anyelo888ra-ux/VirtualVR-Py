@@ -1,0 +1,7 @@
+{
+  "id": "quest3",
+  "display_name": "Quest 3 reference profile",
+  "profile_type": "simulation_reference",
+  "runtime_available": false,
+  "note": "Reference values only; not an official device identity or runtime."
+}
