@@ -2,110 +2,142 @@
 
 **Your PC. Your Virtual Reality.**
 
-VirtualVR-Py is a free, open-source Python toolkit for developing and testing local virtual-reality simulations. It provides virtual headset and controller state, a Python SDK, a lightweight debugger, device-profile references, and read-only discovery of an already configured OpenXR runtime.
+VirtualVR-Py is a free, open-source Python SDK and local VR simulation toolkit for developers. It provides a controllable virtual headset, left/right controller state, deterministic input injection, pose simulation, lifecycle/input callbacks, device-reference profiles, a debugger, OS diagnostics, and read-only OpenXR runtime discovery.
 
-> **Development status (0.2.1):** the local simulator and SDK are available. OpenXR runtime discovery is read-only. VirtualVR-Py does not ship its own native OpenXR runtime, create a system-wide virtual headset, or make arbitrary games detect the simulated device.
+> **Version 1.0.0 scope:** the Python local-simulation SDK is available. VirtualVR-Py is not a native OpenXR runtime, SteamVR driver, system-wide virtual headset, or physical-device bridge. It does not make arbitrary games detect its simulated headset.
 
 ## Install
 
 Requires Python 3.10 or newer.
 
 ```bash
-python -m pip install virtualvr-py
+python -m pip install --upgrade "virtualvr-py[personal]"
 virtualvr setup
 ```
 
-For a source checkout:
+For development from a source checkout:
 
 ```bash
-python -m pip install ".[personal]"
+python -m pip install -e ".[dev]"
+python -m pytest
 ```
 
 The setup command detects the operating system:
 - **Windows 10/11:** choose Personal or Business.
-- **Linux:** automatically selects Business Server.
-- **macOS:** planned, not confirmed or supported yet.
+- **Linux:** selects Business Server.
+- **macOS:** planned; not yet supported.
 
-Edition extras (`personal`, `business`, and `server`) are packaging selectors only; they do not currently install separate feature sets or create a security boundary.
+Edition extras (`personal`, `business`, and `server`) are currently packaging selectors only. They do not install separate feature sets or create a security boundary. Setup saves the edition preference and performs non-invasive checks; it does not silently install drivers, change registry settings, or switch OpenXR runtimes.
 
-## Commands
+## Quick start
+
+```python
+from virtualvr import VirtualVR, Vector3
+
+vr = VirtualVR(device="quest3")
+
+@vr.on_connect
+def connected(device):
+    print("Simulation started:", device.device)
+
+@vr.on_button("A")
+def button_pressed():
+    print("A pressed")
+
+@vr.on_pose
+def pose_updated(pose):
+    print("Head pose:", pose.position)
+
+vr.start()
+vr.emit_button("A")  # Inject a local test event.
+vr.set_head_pose(position=Vector3(0, 1.6, 0))
+vr.release_button("A")
+vr.stop()
+```
+
+All poses and inputs in this example are simulated in the Python process. No physical headset tracking or real controller input is read.
+
+## SDK features
+
+- **Lifecycle:** `start()`, `stop()`, `running`, `on_connect`, `on_disconnect`.
+- **Input simulation:** `on_button()`, `emit_button()`, `release_button()`.
+- **Pose simulation:** `set_head_pose()`, `headset.get_pose()`, `on_pose`.
+- **Controller state:** left and right controller data structures.
+- **Typed data models:** `Pose`, `Vector3`, and `ControllerState`.
+- **Profiles:** generic, Meta Quest 2, Meta Quest 3, and Apple Vision Pro reference profiles.
+- **Diagnostics:** OS/Python information and read-only OpenXR manifest discovery.
+- **Debugger:** optional local debug window (`debug=True`).
+
+## Device and platform profile references
+
+These are **simulation/reference profiles**, not certified hardware integrations:
+
+| Profile | Reference target | What it means |
+|---|---|---|
+| `generic` | Generic XR device | Generic simulated headset/controller profile |
+| `quest2` | Meta Quest 2 | Descriptive reference profile only |
+| `quest3` | Meta Quest 3 | Descriptive reference profile only |
+| `visionpro` | Apple Vision Pro / visionOS | Descriptive reference profile only |
+
+**Compatibility status:** VirtualVR-Py 1.0.0 does not connect to, control, or emulate these physical devices at the operating-system level. The Quest 2/3 and Vision Pro profiles let developers select a named simulation reference inside the SDK. visionOS is Apple's operating system/platform name; Apple Vision Pro is the headset.
+
+## CLI
 
 ```bash
+virtualvr --version
 virtualvr setup
 virtualvr edition show
 virtualvr edition switch --to business
 virtualvr info
 virtualvr doctor
 virtualvr openxr status
-virtualvr --version
 ```
 
-`virtualvr openxr status` checks for an OpenXR runtime manifest already selected by the operating system. It does not load the runtime, change the active runtime, install drivers, or modify system settings.
+- `info` reports version, OS, architecture, Python, edition, and config location.
+- `doctor` performs non-invasive environment diagnostics.
+- `openxr status` discovers an already selected runtime manifest on supported Windows/Linux configurations. Finding a manifest does **not** prove that the runtime can start or that a headset is connected.
 
-## Python SDK
+## OpenXR and real headset compatibility
 
-```python
-from virtualvr import VirtualVR
+OpenXR is the API applications use to communicate with an XR runtime. VirtualVR-Py can inspect selected runtime manifest metadata, but it does not implement or register its own runtime, load native runtime libraries, submit frames, or expose simulated devices to OpenXR applications.
 
-vr = VirtualVR(device="generic", debug=False)
-vr.start()
+A future native runtime requires a native implementation, graphics/session lifecycle, tracking and input, a runtime manifest, validation, and compatibility testing. See [OpenXR status and roadmap](docs/openxr.md).
 
-@vr.on_button("A")
-def on_a_pressed():
-    print("A pressed")
+## Existing VR applications (not VirtualVR-Py integrations)
 
-vr.emit_button("A")  # Inject a local test event.
-print(vr.headset.get_pose())
-vr.stop()
-```
+The following software has its own VR support routes. This list is informational and **does not mean VirtualVR-Py currently works with these applications**.
 
-The current simulator exposes local pose/controller state. Physical tracking is not provided.
-
-## Existing VR games and applications
-
-The following projects already have VR support through their own mods, devices, or runtimes. **This is not a claim that they currently work with a VirtualVR-Py simulated headset.**
-
-| Game / application | Existing VR route | Requirements / notes |
+| Software | Existing VR route | VirtualVR-Py integration |
 |---|---|---|
-| **Minecraft: Java Edition** | [Vivecraft](https://www.vivecraft.org/) community mod | Requires Vivecraft and a supported SteamVR-compatible headset/runtime. Bedrock's former official VR support was discontinued. |
-| **Roblox (Windows PC)** | Built-in PC VR mode | Requires a supported headset and configured Oculus/SteamVR runtime. See [Roblox's setup guide](https://en.help.roblox.com/hc/en-us/articles/208260046-Setting-up-VR-for-Roblox). |
-| **VRChat (PC)** | Built-in VR mode | Uses supported headsets/runtimes such as SteamVR. OSC is an auxiliary avatar/chatbox interface, not headset emulation. |
-| **Unity / Unreal OpenXR apps** | Native OpenXR | Require a functioning OpenXR runtime and compatible hardware. |
+| Minecraft: Java Edition | Community [Vivecraft](https://www.vivecraft.org/) mod with a supported headset/runtime | Not integrated or verified |
+| Roblox for Windows PC | Roblox PC VR mode with a supported headset/runtime | Not integrated or verified |
+| VRChat for PC | Native VR mode through supported headset/runtime; OSC is auxiliary only | Not integrated or verified |
+| Unity / Unreal OpenXR apps | OpenXR runtime and compatible hardware | Not integrated or verified |
 
-**VirtualVR-Py integration status:** none of these titles is currently verified with the VirtualVR-Py simulator. See [the detailed compatibility matrix](docs/game-compatibility.md).
+See [the detailed compatibility matrix](docs/game-compatibility.md).
 
-## OpenXR status
+## Supported development environment
 
-OpenXR is an API used by applications to communicate with an XR runtime. VirtualVR-Py 0.2.1 can discover the selected runtime manifest on Windows and Linux, but does not implement its own runtime. A future native C/C++ implementation must provide graphics, tracking, input, session lifecycle, a runtime manifest, and validation before it can claim game compatibility.
+- Windows 10/11 x64: primary tested target.
+- Linux: basic Python package and manifest-discovery path; server edition selection is available.
+- macOS: planned, not supported in this release.
+- Python 3.10+: supported package baseline.
+- C, C++, C#, and Lua SDKs: not included in 1.0.0. A future language-neutral native core and bindings are planned; this release does not translate arbitrary Python programs into other languages.
 
-See [OpenXR integration and roadmap](docs/openxr.md).
+## Project structure
 
-## Editions and release channels
-
-| Platform | Personal | Business |
-|---|---|---|
-| Windows 10/11 | Stable track planned | Early Access + stable |
-| Linux | Not offered initially | Business Server |
-| macOS | Planned, unconfirmed | Planned, unconfirmed |
-
-Business receives opt-in experimental and beta features first. Stabilized features can later move to Personal Stable. Business can also use stable releases. See [beta testing policy](docs/beta-testing.md).
-
-## Architecture
-
-- `virtualvr/core`: headset, controller, pose, and session simulation.
-- `virtualvr/debug`: local diagnostics UI.
-- `virtualvr/runtime`: runtime capability reporting and OpenXR manifest discovery.
-- `virtualvr/runtime/native`: reserved for future native runtime implementation.
-- `virtualvr/integrations`: planned SteamVR/OpenXR/OSC adapters.
+- `virtualvr/core`: simulator, headset, controllers, input, tracking, and typed data.
+- `virtualvr/debug`: local debugger UI.
+- `virtualvr/runtime`: capability reporting and read-only OpenXR discovery.
 - `virtualvr/data/profiles`: bundled descriptive device profiles.
 - `tests`: automated tests.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and the pull request template. Please select requested changes, platform, edition, acceptance criteria, tests, and risks.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Contributions should include reproducible tests and clearly distinguish simulation from hardware/runtime integration.
 
 ## License
 
 MIT. See [LICENSE](LICENSE).
 
-VirtualVR-Py is an independent community project and is not affiliated with Meta, Apple, Valve, Roblox, VRChat, Mojang, or Khronos.
+VirtualVR-Py is an independent community project and is not affiliated with Meta, Apple, Valve, Roblox, Mojang, or Khronos.
