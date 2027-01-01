@@ -81,6 +81,19 @@ These are **simulation/reference profiles**, not certified hardware integrations
 
 **Compatibility status:** VirtualVR-Py 1.0.0 does not connect to, control, or emulate these physical devices at the operating-system level. The Quest 2/3 and Vision Pro profiles let developers select a named simulation reference inside the SDK. visionOS is Apple's operating system/platform name; Apple Vision Pro is the headset.
 
+## Automatic updates
+
+Before starting the simulator, the CLI checks GitHub for a newer stable release. If one is available, it installs that exact version from PyPI and restarts. If the update cannot be installed, the simulator does not start with the old version; if GitHub is unreachable, the check is skipped. Automatic updates can be disabled.
+
+```bash
+virtualvr update check
+virtualvr update install
+virtualvr update disable
+virtualvr update enable
+```
+
+See [automatic update behavior](docs/updater.md).
+
 ## CLI
 
 ```bash
