@@ -115,11 +115,23 @@ virtualvr openxr validate
 - `profiles list` lists bundled simulation profiles; `profiles show quest3` prints metadata; `profiles validate` checks every bundled profile.
 - `openxr status` discovers an already selected runtime manifest; `openxr validate` checks required fields and the configured library path. A valid manifest does **not** prove that the runtime can start or that a headset is connected.
 
+## Native Core and language SDKs
+
+VisionXR now includes an initial native C ABI for local simulation state, with C and C++ usage plus starter C# P/Invoke and LuaJIT FFI bindings. Build it with CMake:
+
+```bash
+cmake -S native -B build/native -DCMAKE_BUILD_TYPE=Release
+cmake --build build/native --config Release
+ctest --test-dir build/native --output-on-failure
+```
+
+These bindings share lifecycle and simulated state; they do not provide hardware tracking or an OpenXR session. See [SDK instructions](sdk/README.md) and the [VisionXR runtime architecture](docs/visionxr-runtime.md).
+
 ## OpenXR and real headset compatibility
 
 OpenXR is the API applications use to communicate with an XR runtime. VirtualVR-Py can inspect selected runtime manifest metadata, but it does not implement or register its own runtime, load native runtime libraries, submit frames, or expose simulated devices to OpenXR applications.
 
-A future native runtime requires a native implementation, graphics/session lifecycle, tracking and input, a runtime manifest, validation, and compatibility testing. See [OpenXR status and roadmap](docs/openxr.md) and the [native/multilanguage roadmap](docs/roadmap.md).
+VisionXR's native simulation core is now present, but a conformant OpenXR runtime still requires loader-facing entry points, graphics/session lifecycle, tracking and input, a runtime manifest, validation, and compatibility testing. See [OpenXR status and roadmap](docs/openxr.md), [VisionXR runtime architecture](docs/visionxr-runtime.md), and the [native/multilanguage roadmap](docs/roadmap.md).
 
 ## Existing VR applications (not VirtualVR-Py integrations)
 
@@ -140,13 +152,15 @@ See [the detailed compatibility matrix](docs/game-compatibility.md).
 - Linux: basic Python package and manifest-discovery path; server edition selection is available.
 - macOS: planned, not supported in this release.
 - Python 3.10+: supported package baseline.
-- C, C++, C#, and Lua SDKs: not included in 1.0.0. A future language-neutral native core and bindings are planned; this release does not translate arbitrary Python programs into other languages.
+- C ABI and starter C/C++/C#/Lua bindings are now in the repository; full SDK parity and a compiled Python binding remain in progress. The project does not translate arbitrary Python programs into other languages.
 
 ## Project structure
 
 - `virtualvr/core`: simulator, headset, controllers, input, tracking, and typed data.
 - `virtualvr/debug`: local debugger UI.
 - `virtualvr/runtime`: capability reporting and read-only OpenXR discovery.
+- `native`: VisionXR native simulation core and C ABI.
+- `sdk`: C++, C#, and Lua starter bindings.
 - `virtualvr/data/profiles`: bundled descriptive device profiles.
 - `tests`: automated tests.
 
