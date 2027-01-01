@@ -9,9 +9,9 @@ virtualvr openxr status
 virtualvr doctor
 ```
 
-On Windows it reads the Khronos OpenXR active-runtime registry value. On Linux it checks the `XR_RUNTIME_JSON` override and standard active-runtime manifest locations. It reports manifest metadata and, where possible, whether an absolute runtime library path exists.
+On Windows it reads the Khronos OpenXR active-runtime registry value. On Linux it checks the `XR_RUNTIME_JSON` override and standard active-runtime manifest locations. It reports manifest metadata, validates required runtime fields, and checks whether an absolute runtime library path exists. The validation command exits with a non-zero status if the manifest is missing or invalid.
 
-This check does not load the runtime library, switch the active runtime, edit the registry, install drivers, or require administrator privileges.
+These checks do not load the runtime library, switch the active runtime, edit the registry, install drivers, or require administrator privileges. A structurally valid manifest is not proof that the runtime can initialize, submit frames, or pass OpenXR conformance.
 
 ## Not implemented
 
