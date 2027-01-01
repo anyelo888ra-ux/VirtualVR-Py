@@ -177,7 +177,7 @@ def main(argv=None):
         print("Update installed. Restart VirtualVR-Py to use the new version.")
         return 0
 
-    if args.command == "profiles":    if args.command == "profiles":
+    if args.command == "profiles":
         if args.action == "show":
             if not args.name:
                 parser.error("profiles show requires a profile name")
@@ -191,9 +191,7 @@ def main(argv=None):
     if args.command == "info":
         print(json.dumps({
             "version": __version__,
-            "auto_update": _read_settings().get("auto_update", True),    if args.command == "info":
-        print(json.dumps({
-            "version": __version__,
+            "auto_update": _read_settings().get("auto_update", True),
             "os": platform.platform(),
             "system": platform.system(),
             "architecture": platform.machine(),
