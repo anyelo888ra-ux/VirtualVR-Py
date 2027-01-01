@@ -13,6 +13,10 @@ On Windows it reads the Khronos OpenXR active-runtime registry value. On Linux i
 
 These checks do not load the runtime library, switch the active runtime, edit the registry, install drivers, or require administrator privileges. A structurally valid manifest is not proof that the runtime can initialize, submit frames, or pass OpenXR conformance.
 
+## Runtime development foundation
+
+The native tree now includes `native/openxr/visionxr_session.c`, a tested session lifecycle and frame-order model. It checks legal transitions and wait/begin/end ordering for development. This is **not** an OpenXR runtime: it exports no loader-facing `xr*` functions, does not use the Khronos loader ABI, and does not create graphics swapchains or submit frames. See [the session model notes](../native/openxr/README.md).
+
 ## Not implemented
 
 VirtualVR-Py does **not** implement or register its own OpenXR runtime. It cannot expose the simulated headset/controllers to arbitrary OpenXR games or applications. The Python simulator remains a local SDK for application development and testing.
