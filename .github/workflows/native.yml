@@ -1,0 +1,27 @@
+name: Native Core
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "native/**"
+      - "sdk/**"
+      - ".github/workflows/native.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "native/**"
+      - "sdk/**"
+      - ".github/workflows/native.yml"
+
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6.0.3
+      - name: Configure
+        run: cmake -S native -B build/native -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build/native --config Release --parallel
+      - name: Test
+        run: ctest --test-dir build/native --output-on-failure
