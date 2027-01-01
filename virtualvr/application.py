@@ -5,6 +5,7 @@ from collections import defaultdict
 from typing import Callable
 
 from .core.simulator import Simulator
+from .core.device_profiles import load_profile
 
 
 class VirtualVR:
@@ -16,7 +17,10 @@ class VirtualVR:
 
     def __init__(self, device: str = "generic", debug: bool = False,
                  manual_control: bool = True):
-        self.simulator = Simulator(device=device)
+        if not isinstance(device, str) or not device.strip():
+            raise ValueError("device must be a non-empty profile name")
+        self.profile = load_profile(device.strip().lower())
+        self.simulator = Simulator(device=self.profile["id"])
         self.debug = debug
         self.manual_control = manual_control
         self._callbacks: dict[str, list[Callable]] = defaultdict(list)
