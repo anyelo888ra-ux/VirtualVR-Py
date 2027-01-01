@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — VisionXR foundations
+
+- Added a native C ABI simulation core with lifecycle, simulated head pose, and button state.
+- Added C and C++ native smoke tests and CMake build configuration.
+- Added starter C++ RAII, C# P/Invoke, and LuaJIT FFI bindings over the shared ABI.
+- Documented VisionXR OpenXR runtime architecture and game adapter verification requirements.
+- Clarified that a conformant OpenXR runtime and real game integrations remain unimplemented.
+
 ## 1.0.0 - 2026-12-31
 
 - Declared the first 1.0.0 stable API milestone for the local Python simulation SDK.
