@@ -12,6 +12,8 @@
 - Clarified that Quest 2, Quest 3, and Vision Pro/visionOS are simulation-reference profiles, not hardware integrations.
 - Added automated tests for lifecycle, input, pose events, invalid input, and release-update logic.
 - Added GitHub stable-release checking, exact-version PyPI installation, automatic pre-launch update/restart, and enable/disable controls.
+- Added `virtualvr profiles validate` and `virtualvr openxr validate` commands.
+- Added OpenXR manifest field validation and runtime-library path checks.
 - Kept native OpenXR runtime, C/C++/C#/Lua bindings, physical tracking, and game integration explicitly out of scope for this release.
 
 ## 0.2.1 - 2026-12-31
