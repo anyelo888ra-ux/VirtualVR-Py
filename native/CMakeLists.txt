@@ -18,5 +18,12 @@ endif()
 
 add_executable(visionxr_core_smoke tests/smoke.c)
 target_link_libraries(visionxr_core_smoke PRIVATE visionxr_core)
+
+add_executable(visionxr_cpp_smoke tests/smoke_cpp.cpp)
+target_include_directories(visionxr_cpp_smoke PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../sdk/cpp)
+target_link_libraries(visionxr_cpp_smoke PRIVATE visionxr_core)
+target_compile_features(visionxr_cpp_smoke PRIVATE cxx_std_11)
+
 enable_testing()
 add_test(NAME visionxr_core_smoke COMMAND visionxr_core_smoke)
+add_test(NAME visionxr_cpp_smoke COMMAND visionxr_cpp_smoke)
