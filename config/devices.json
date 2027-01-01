@@ -1,0 +1,4 @@
+{
+  "default_profile": "generic",
+  "available_profiles": ["generic", "quest2", "quest3", "visionpro"]
+}
