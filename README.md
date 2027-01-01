@@ -108,12 +108,16 @@ virtualvr profiles show quest3
 virtualvr profiles validate
 virtualvr openxr status
 virtualvr openxr validate
+virtualvr games list
+virtualvr games inspect minecraft-java-vivecraft
+virtualvr games validate
 ```
 
 - `info` reports version, OS, architecture, Python, edition, config location, and bundled profile IDs.
 - `doctor` performs non-invasive environment diagnostics.
 - `profiles list` lists bundled simulation profiles; `profiles show quest3` prints metadata; `profiles validate` checks every bundled profile.
 - `openxr status` discovers an already selected runtime manifest; `openxr validate` checks required fields and the configured library path. A valid manifest does **not** prove that the runtime can start or that a headset is connected.
+- `games list`, `games inspect <id>`, and `games validate` inspect the planned integration registry. Entries are not working game adapters.
 
 ## Native Core and language SDKs
 
@@ -125,7 +129,7 @@ cmake --build build/native --config Release
 ctest --test-dir build/native --output-on-failure
 ```
 
-These bindings share lifecycle and simulated state; they do not provide hardware tracking or an OpenXR session. See [SDK instructions](sdk/README.md) and the [VisionXR runtime architecture](docs/visionxr-runtime.md).
+These bindings share lifecycle and simulated state; they do not provide hardware tracking or an OpenXR session. A separate native session lifecycle model is available under `native/openxr` for testing state transitions and frame-call order, but it is not a loader-compatible runtime. See [SDK instructions](sdk/README.md) and the [VisionXR runtime architecture](docs/visionxr-runtime.md).
 
 ## OpenXR and real headset compatibility
 
