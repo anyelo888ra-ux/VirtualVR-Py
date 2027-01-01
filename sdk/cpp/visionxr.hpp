@@ -1,6 +1,7 @@
 #pragma once
 #include "visionxr_core.h"
 #include <stdexcept>
+#include <new>
 
 namespace visionxr {
 class Context {
