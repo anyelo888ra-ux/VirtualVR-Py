@@ -4,11 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "virtualvr-py"
-version = "0.2.0"
+version = "0.2.1"
 description = "Open-source Python VR simulation and developer toolkit"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "VirtualVR-Py Community" }]
 dependencies = []
 
