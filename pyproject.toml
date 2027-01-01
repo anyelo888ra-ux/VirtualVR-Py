@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "virtualvr-py"
+version = "0.1.0"
+description = "Open-source Python VR simulation and developer toolkit"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "VirtualVR-Py Community" }]
+dependencies = []
+
+[project.optional-dependencies]
+debug = ["customtkinter>=5.2"]
+dev = ["pytest>=8.0", "ruff>=0.5"]
+
+[project.scripts]
+virtualvr = "virtualvr.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["virtualvr*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
