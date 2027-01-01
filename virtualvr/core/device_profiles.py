@@ -1,14 +1,16 @@
-"""Load descriptive device profile JSON files."""
+"""Load bundled descriptive device profile JSON files."""
 import json
-from pathlib import Path
+from importlib.resources import files
 
-PROFILE_DIR = Path(__file__).resolve().parents[2] / "config" / "profiles"
 
 def load_profile(name: str) -> dict:
-    path = PROFILE_DIR / f"{name.lower()}.json"
-    if not path.is_file():
-        raise FileNotFoundError(f"Unknown VirtualVR profile: {name}")
-    data = json.loads(path.read_text(encoding="utf-8"))
+    """Load a bundled simulation reference profile by its short name."""
+    filename = f"{name.lower()}.json"
+    profile_path = files("virtualvr").joinpath("data", "profiles", filename)
+    try:
+        data = json.loads(profile_path.read_text(encoding="utf-8"))
+    except (FileNotFoundError, ModuleNotFoundError) as exc:
+        raise FileNotFoundError(f"Unknown VirtualVR profile: {name}") from exc
     if data.get("profile_type") != "simulation_reference":
         raise ValueError("Profile must be marked as simulation_reference")
     return data
