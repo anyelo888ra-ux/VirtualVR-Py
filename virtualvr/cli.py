@@ -1,35 +1,144 @@
-"""Command-line interface."""
+"""VirtualVR-Py command-line interface and first-run edition selector."""
 import argparse
 import json
 import platform
 import sys
 from pathlib import Path
+
 from . import __version__
+
+EDITIONS = {
+    "windows": ("personal", "business"),
+    "linux": ("business-server",),
+    "darwin": (),
+}
+
+
+def _config_file() -> Path:
+    system = platform.system().lower()
+    if system == "windows":
+        root = Path.home() / "AppData" / "Roaming"
+        if "APPDATA" in __import__("os").environ:
+            root = Path(__import__("os").environ["APPDATA"])
+    else:
+        import os
+        root = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
+    return root / "virtualvr" / "settings.json"
+
+
+def _read_settings() -> dict:
+    path = _config_file()
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def _save_edition(edition: str) -> None:
+    path = _config_file()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    settings = _read_settings()
+    settings.update({"edition": edition, "setup_version": __version__})
+    path.write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
+
+
+def _supported_editions():
+    system = platform.system().lower()
+    return EDITIONS.get(system, ())
+
+
+def _choose_windows_edition(non_interactive: bool) -> str:
+    if non_interactive or not sys.stdin.isatty():
+        return "personal"
+    print("\nChoose your VirtualVR-Py edition:")
+    print("  1. Personal  — stable tools for individual developers")
+    print("  2. Business  — early-access features and testing tools")
+    while True:
+        choice = input("Select [1/2]: ").strip()
+        if choice in ("1", "2"):
+            return "personal" if choice == "1" else "business"
+        print("Please enter 1 or 2.")
+
+
+def setup(non_interactive=False) -> int:
+    system = platform.system().lower()
+    print(f"VirtualVR-Py {__version__} setup")
+    print(f"Detected OS: {platform.system()} ({platform.machine()})")
+    if system == "windows":
+        edition = _choose_windows_edition(non_interactive)
+    elif system == "linux":
+        edition = "business-server"
+        print("Linux detected: selecting Business Server automatically.")
+    elif system == "darwin":
+        print("macOS support is planned but not confirmed or available yet.")
+        print("No edition was selected and no system changes were made.")
+        return 2
+    else:
+        print("This operating system is not currently supported.")
+        return 2
+    _save_edition(edition)
+    print(f"Selected edition: {edition}")
+    print(f"Configuration saved to: {_config_file()}")
+    print("Setup only saves the edition preference; it does not install drivers,")
+    print("enable an OpenXR runtime, or change privileged system settings.")
+    return 0
+
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="virtualvr", description="VirtualVR-Py simulator toolkit")
     parser.add_argument("--version", action="version", version=f"VirtualVR-Py {__version__}")
-    parser.add_argument("--install", action="store_true", help="Check local installation prerequisites")
-    parser.add_argument("--auto", action="store_true", help="Use non-interactive checks (no privileged changes)")
-    parser.add_argument("--update", action="store_true", help="Check for an update (download/install not implemented yet)")
+    sub = parser.add_subparsers(dest="command")
+    p_setup = sub.add_parser("setup", help="Detect your OS and select the supported edition")
+    p_setup.add_argument("--yes", action="store_true", help="Use safe defaults without prompting")
+    p_edition = sub.add_parser("edition", help="Show or change the selected edition")
+    p_edition.add_argument("action", choices=["show", "switch"], nargs="?", default="show")
+    p_edition.add_argument("--to", choices=["personal", "business", "business-server"])
+    sub.add_parser("info", help="Show platform and installation information")
+    sub.add_parser("doctor", help="Run non-invasive environment diagnostics")
     parser.add_argument("--device", default="generic", help="Device profile name")
     parser.add_argument("--debug", action="store_true", help="Open the local debugger")
     args = parser.parse_args(argv)
 
-    if args.install:
-        print(f"VirtualVR-Py {__version__} prerequisite check")
-        print(f"Platform: {platform.system()} {platform.machine()}")
-        print(f"Python: {sys.version.split()[0]}")
-        print("No drivers or system settings were changed.")
+    if args.command == "setup":
+        return setup(args.yes)
+    if args.command == "edition":
+        settings = _read_settings()
+        if args.action == "switch":
+            target = args.to
+            if not target:
+                parser.error("edition switch requires --to")
+            if target not in _supported_editions():
+                print(f"Edition '{target}' is not supported on {platform.system()}.")
+                return 2
+            _save_edition(target)
+            print(f"Edition preference changed to: {target}")
+        else:
+            print(settings.get("edition", "Not configured. Run: virtualvr setup"))
         return 0
-    if args.update:
-        print("Update service is not implemented yet. Check GitHub Releases manually.")
+    if args.command == "info":
+        print(json.dumps({"version": __version__, "os": platform.platform(),
+                          "machine": platform.machine(), "python": sys.version.split()[0],
+                          "edition": _read_settings().get("edition", "not-configured"),
+                          "config": str(_config_file())}, indent=2))
+        return 0
+    if args.command == "doctor":
+        print(f"VirtualVR-Py {__version__} diagnostics")
+        print(f"OS: {platform.system()} | Architecture: {platform.machine()}")
+        print(f"Python: {sys.version.split()[0]} (requires 3.10+)")
+        print(f"Edition: {_read_settings().get('edition', 'not configured')}")
+        print("OpenXR runtime: not provided by this Python package")
+        print("System changes: none")
         return 0
 
     from .application import VirtualVR
     app = VirtualVR(device=args.device, debug=args.debug)
     app.start()
     if not args.debug:
-        print(json.dumps({"running": app.running, "device": args.device, "runtime": "local-simulation"}, indent=2))
+        print(json.dumps({"running": app.running, "device": args.device,
+                          "runtime": "local-simulation"}, indent=2))
         app.stop()
     return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
