@@ -1,0 +1,6 @@
+{
+  "debug": false,
+  "manual_control": true,
+  "input_capture_requires_window_focus": true,
+  "runtime_mode": "simulation_only"
+}
