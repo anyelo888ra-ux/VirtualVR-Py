@@ -2,9 +2,9 @@
 
 **Your PC. Your Virtual Reality.**
 
-VirtualVR-Py is a free, open-source Python toolkit for developing and testing local virtual-reality simulations. It provides virtual headset and controller state, a Python SDK, a lightweight debugger, device-profile references, and a foundation for future native OpenXR work.
+VirtualVR-Py is a free, open-source Python toolkit for developing and testing local virtual-reality simulations. It provides virtual headset and controller state, a Python SDK, a lightweight debugger, device-profile references, and read-only discovery of an already configured OpenXR runtime.
 
-> **Development status:** this release is an early local simulator and SDK scaffold. It is not a system-wide OpenXR runtime, does not create a physical or system virtual headset, and does not make arbitrary games detect a headset.
+> **Development status (0.2.1):** the local simulator and SDK are available. OpenXR runtime discovery is read-only. VirtualVR-Py does not ship its own native OpenXR runtime, create a system-wide virtual headset, or make arbitrary games detect the simulated device.
 
 ## Install
 
@@ -15,22 +15,20 @@ python -m pip install virtualvr-py
 virtualvr setup
 ```
 
+For a source checkout:
+
+```bash
+python -m pip install ".[personal]"
+```
+
 The setup command detects the operating system:
 - **Windows 10/11:** choose Personal or Business.
 - **Linux:** automatically selects Business Server.
 - **macOS:** planned, not confirmed or supported yet.
 
-Edition extras are available for environments that want to declare intent explicitly:
+Edition extras (`personal`, `business`, and `server`) are packaging selectors only; they do not currently install separate feature sets or create a security boundary.
 
-```bash
-python -m pip install "virtualvr-py[personal]"   # Windows Personal
-python -m pip install "virtualvr-py[business]"   # Windows Business
-python -m pip install "virtualvr-py[server]"     # Linux Business Server
-```
-
-These extras are packaging selectors, not a licensing or security boundary. The first-run selector stores the edition preference in the user's configuration directory. It does not install drivers, change the registry, configure a system OpenXR runtime, or perform privileged operations.
-
-Useful commands:
+## Commands
 
 ```bash
 virtualvr setup
@@ -38,20 +36,11 @@ virtualvr edition show
 virtualvr edition switch --to business
 virtualvr info
 virtualvr doctor
+virtualvr openxr status
 virtualvr --version
 ```
 
-On Windows, `virtualvr setup --yes` selects Personal without prompting. Linux selects Business Server automatically. macOS setup exits with an explicit not-supported message.
-
-## Editions and release channels
-
-| Platform | Personal | Business |
-|---|---|---|
-| Windows 10/11 | Planned/stable track | Early Access + stable |
-| Linux | Not offered initially | Business Server |
-| macOS | Planned, unconfirmed | Planned, unconfirmed |
-
-Business receives opt-in experimental and beta features first. Once tested and stabilized, approved features can move to Personal Stable. Business can also use stable releases. Read [the beta testing policy](docs/beta-testing.md).
+`virtualvr openxr status` checks for an OpenXR runtime manifest already selected by the operating system. It does not load the runtime, change the active runtime, install drivers, or modify system settings.
 
 ## Python SDK
 
@@ -70,30 +59,53 @@ print(vr.headset.get_pose())
 vr.stop()
 ```
 
-The current scaffold exposes simulated pose/controller state only. Input events are injected by the application or debugger; physical tracking is not provided.
+The current simulator exposes local pose/controller state. Physical tracking is not provided.
+
+## Existing VR games and applications
+
+The following projects already have VR support through their own mods, devices, or runtimes. **This is not a claim that they currently work with a VirtualVR-Py simulated headset.**
+
+| Game / application | Existing VR route | Requirements / notes |
+|---|---|---|
+| **Minecraft: Java Edition** | [Vivecraft](https://www.vivecraft.org/) community mod | Requires Vivecraft and a supported SteamVR-compatible headset/runtime. Bedrock's former official VR support was discontinued. |
+| **Roblox (Windows PC)** | Built-in PC VR mode | Requires a supported headset and configured Oculus/SteamVR runtime. See [Roblox's setup guide](https://en.help.roblox.com/hc/en-us/articles/208260046-Setting-up-VR-for-Roblox). |
+| **VRChat (PC)** | Built-in VR mode | Uses supported headsets/runtimes such as SteamVR. OSC is an auxiliary avatar/chatbox interface, not headset emulation. |
+| **Unity / Unreal OpenXR apps** | Native OpenXR | Require a functioning OpenXR runtime and compatible hardware. |
+
+**VirtualVR-Py integration status:** none of these titles is currently verified with the VirtualVR-Py simulator. See [the detailed compatibility matrix](docs/game-compatibility.md).
+
+## OpenXR status
+
+OpenXR is an API used by applications to communicate with an XR runtime. VirtualVR-Py 0.2.1 can discover the selected runtime manifest on Windows and Linux, but does not implement its own runtime. A future native C/C++ implementation must provide graphics, tracking, input, session lifecycle, a runtime manifest, and validation before it can claim game compatibility.
+
+See [OpenXR integration and roadmap](docs/openxr.md).
+
+## Editions and release channels
+
+| Platform | Personal | Business |
+|---|---|---|
+| Windows 10/11 | Stable track planned | Early Access + stable |
+| Linux | Not offered initially | Business Server |
+| macOS | Planned, unconfirmed | Planned, unconfirmed |
+
+Business receives opt-in experimental and beta features first. Stabilized features can later move to Personal Stable. Business can also use stable releases. See [beta testing policy](docs/beta-testing.md).
 
 ## Architecture
 
 - `virtualvr/core`: headset, controller, pose, and session simulation.
 - `virtualvr/debug`: local diagnostics UI.
-- `virtualvr/runtime/native`: reserved for future native runtime work.
-- `virtualvr/integrations`: future SteamVR/OpenXR/OSC adapters.
-- `virtualvr/data/profiles`: bundled reference profiles included in pip distributions.
-- `config/profiles`: editable source-tree copies of reference profiles.
+- `virtualvr/runtime`: runtime capability reporting and OpenXR manifest discovery.
+- `virtualvr/runtime/native`: reserved for future native runtime implementation.
+- `virtualvr/integrations`: planned SteamVR/OpenXR/OSC adapters.
+- `virtualvr/data/profiles`: bundled descriptive device profiles.
 - `tests`: automated tests.
-
-See [OpenXR status](docs/openxr.md), [game compatibility](docs/game-compatibility.md), and [macOS status](macOS.md).
-
-## Compatibility policy
-
-A profile is descriptive simulation data, not proof of runtime support. Minecraft Java VR generally relies on Vivecraft and a supported runtime; Roblox PC VR requires a supported VR runtime/device; VRChat OSC is not headset emulation. No game is marked verified until it has been tested.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and the pull request template. Please select every requested change, platform, edition, and acceptance criterion so maintainers can understand the intended outcome.
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the pull request template. Please select requested changes, platform, edition, acceptance criteria, tests, and risks.
 
 ## License
 
 MIT. See [LICENSE](LICENSE).
 
-VirtualVR-Py is an independent community project and is not affiliated with Meta, Apple, Valve, Roblox, VRChat, or Mojang.
+VirtualVR-Py is an independent community project and is not affiliated with Meta, Apple, Valve, Roblox, VRChat, Mojang, or Khronos.
