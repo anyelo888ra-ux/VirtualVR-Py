@@ -237,7 +237,7 @@ def main(argv=None):
             launch_args = list(argv) if argv is not None else sys.argv[1:]
             os.execv(sys.executable, [sys.executable, "-m", "virtualvr.cli", *launch_args])
 
-    from .application import VirtualVR    from .application import VirtualVR
+    from .application import VirtualVR
     app = VirtualVR(device=args.device, debug=args.debug)
     app.start()
     if not args.debug:
