@@ -1,0 +1,11 @@
+{
+  "left_stick": {"up": "w", "left": "a", "down": "s", "right": "d"},
+  "right_stick": {"up": "up", "left": "left", "down": "down", "right": "right"},
+  "left_grip": "q",
+  "right_grip": "e",
+  "left_trigger": "r",
+  "right_trigger": "f",
+  "primary": "space",
+  "secondary": "shift",
+  "pause": "escape"
+}
