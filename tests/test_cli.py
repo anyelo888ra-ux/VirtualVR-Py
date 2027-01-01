@@ -54,3 +54,9 @@ def test_cli_profiles_show_returns_json():
     payload = json.loads(result.stdout)
     assert payload["id"] == "visionpro"
     assert payload["profile_type"] == "simulation_reference"
+
+
+def test_cli_profiles_validate_all_bundled_profiles():
+    result = run_cli("profiles", "validate")
+    assert result.returncode == 0
+    assert "Validated 4/4 profiles." in result.stdout
