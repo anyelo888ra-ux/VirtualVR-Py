@@ -105,13 +105,15 @@ virtualvr info
 virtualvr doctor
 virtualvr profiles list
 virtualvr profiles show quest3
+virtualvr profiles validate
 virtualvr openxr status
+virtualvr openxr validate
 ```
 
 - `info` reports version, OS, architecture, Python, edition, config location, and bundled profile IDs.
 - `doctor` performs non-invasive environment diagnostics.
-- `profiles list` lists bundled simulation profiles; `profiles show quest3` prints one profile's metadata.
-- `openxr status` discovers an already selected runtime manifest on supported Windows/Linux configurations. Finding a manifest does **not** prove that the runtime can start or that a headset is connected.
+- `profiles list` lists bundled simulation profiles; `profiles show quest3` prints metadata; `profiles validate` checks every bundled profile.
+- `openxr status` discovers an already selected runtime manifest; `openxr validate` checks required fields and the configured library path. A valid manifest does **not** prove that the runtime can start or that a headset is connected.
 
 ## OpenXR and real headset compatibility
 
