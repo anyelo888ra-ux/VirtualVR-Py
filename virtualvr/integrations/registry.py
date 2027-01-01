@@ -29,7 +29,7 @@ _INTEGRATIONS = (
         "status": "planned",
         "integration_type": "openxr",
         "requirements": ["VRChat PC", "a functioning supported XR runtime", "supported headset and controllers"],
-        "notes": "OSC is optional auxiliary avatar messaging; it is not a headset runtime or a replacement for tracking.",
+        "notes": "No VirtualVR-Py adapter is shipped. OSC is optional auxiliary avatar messaging; it is not a headset runtime or a replacement for tracking.",
     },
     {
         "id": "unity-openxr",
