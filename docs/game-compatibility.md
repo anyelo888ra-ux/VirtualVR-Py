@@ -1,28 +1,46 @@
-# Game compatibility
+# Device and application compatibility
 
-This page distinguishes games that already have VR support from compatibility with **VirtualVR-Py**.
+This document separates **simulation reference profiles**, **physical-device support**, and **third-party application VR support**.
 
-> **Important:** VirtualVR-Py 0.2.1 is a local Python simulator and does not expose a headset to games. None of the titles below is currently verified to work with a VirtualVR-Py simulated device. The games can use their own supported VR hardware/runtime paths.
+## Bundled VirtualVR-Py device profiles
 
-## Existing games and VR paths
-
-| Game / application | Existing VR support path | What is required | VirtualVR-Py status |
+| Profile ID | Reference target | Profile type | Physical connection |
 |---|---|---|---|
-| Minecraft: Java Edition | Community VR mod: [Vivecraft](https://www.vivecraft.org/) | Vivecraft plus a supported SteamVR-compatible headset/runtime | Not integrated or tested |
-| Roblox (Windows PC) | Roblox PC VR mode | Supported headset and its configured Oculus/SteamVR runtime; Roblox documents Quest Link, Rift, Vive and Index paths | Not integrated or tested |
-| VRChat (PC) | Native VR mode through supported headsets / SteamVR | Supported headset and runtime; VRChat also has a separate OSC interface for avatar parameters and chatbox | Not integrated or tested |
-| Unity / Unreal OpenXR projects | OpenXR application support | A functioning OpenXR runtime and compatible hardware | Not integrated or tested |
+| `generic` | Generic XR device | Simulation reference | Not implemented |
+| `quest2` | Meta Quest 2 | Simulation reference | Not implemented |
+| `quest3` | Meta Quest 3 | Simulation reference | Not implemented |
+| `visionpro` | Apple Vision Pro / visionOS | Simulation reference | Not implemented |
 
-### Important distinctions
+These profiles are descriptive identifiers loaded by the Python SDK. They do not identify a real device to Windows, install vendor software, provide tracking, or emulate a vendor runtime. visionOS is Apple's operating system/platform; Apple Vision Pro is the headset.
 
-- **Minecraft:** this table refers to Java Edition with the community-made Vivecraft mod. Do not confuse it with official Minecraft Bedrock VR support, which was discontinued.
-- **Roblox:** a device profile in VirtualVR-Py does not satisfy Roblox's headset/runtime requirements.
-- **VRChat OSC:** OSC is an auxiliary control/data interface. It does not emulate a headset or replace SteamVR/OpenXR.
-- **SteamVR:** SteamVR is an existing runtime/platform that supports compatible physical VR hardware; VirtualVR-Py is not currently a SteamVR driver.
+## Third-party applications with their own VR support
+
+The applications below have existing VR support paths independent of VirtualVR-Py:
+
+| Application | Existing VR support path | VirtualVR-Py 1.0.0 status |
+|---|---|---|
+| Minecraft: Java Edition | Community [Vivecraft](https://www.vivecraft.org/) mod with a supported headset/runtime | Not integrated or verified |
+| Roblox (Windows PC) | Roblox PC VR mode with supported headset and configured runtime | Not integrated or verified |
+| VRChat (PC) | Native VR mode through supported headsets/runtimes; OSC is an auxiliary interface | Not integrated or verified |
+| Unity / Unreal OpenXR projects | OpenXR app with a functioning runtime and compatible hardware | Not integrated or verified |
+
+## OpenXR
+
+VirtualVR-Py 1.0.0 can discover selected OpenXR runtime manifest metadata on supported Windows/Linux configurations. It does not implement an OpenXR runtime or expose its simulated device state to external applications.
+
+A manifest being present is not proof that the runtime can initialize, a device is connected, or a game is compatible.
 
 ## Verification policy
 
-We will only change a VirtualVR-Py status to **Verified** after a reproducible test on a named software version, operating system, runtime, and device. A game's own VR support is not evidence that VirtualVR-Py supports it.
+A VirtualVR-Py integration will only be marked **Verified** after a reproducible test records:
+- VirtualVR-Py version and commit.
+- Operating system and architecture.
+- Application/game version.
+- Runtime and runtime version.
+- Physical device (if required).
+- Exact test procedure and result.
+
+A game's own VR support is not evidence that VirtualVR-Py supports it.
 
 ## References
 
