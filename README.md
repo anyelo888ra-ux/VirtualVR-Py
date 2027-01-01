@@ -90,11 +90,14 @@ virtualvr edition show
 virtualvr edition switch --to business
 virtualvr info
 virtualvr doctor
+virtualvr profiles list
+virtualvr profiles show quest3
 virtualvr openxr status
 ```
 
-- `info` reports version, OS, architecture, Python, edition, and config location.
+- `info` reports version, OS, architecture, Python, edition, config location, and bundled profile IDs.
 - `doctor` performs non-invasive environment diagnostics.
+- `profiles list` lists bundled simulation profiles; `profiles show quest3` prints one profile's metadata.
 - `openxr status` discovers an already selected runtime manifest on supported Windows/Linux configurations. Finding a manifest does **not** prove that the runtime can start or that a headset is connected.
 
 ## OpenXR and real headset compatibility
