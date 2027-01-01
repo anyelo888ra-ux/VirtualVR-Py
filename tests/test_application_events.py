@@ -48,3 +48,19 @@ def test_invalid_button_name_is_rejected():
         pass
     else:
         raise AssertionError("empty button name should be rejected")
+
+
+def test_application_exposes_validated_profile_metadata():
+    vr = VirtualVR(device="quest3")
+    assert vr.device == "quest3"
+    assert vr.profile["id"] == "quest3"
+    assert vr.profile["profile_type"] == "simulation_reference"
+
+
+def test_application_rejects_unknown_profile():
+    try:
+        VirtualVR(device="not-a-real-profile")
+    except FileNotFoundError as exc:
+        assert "Unknown VirtualVR profile" in str(exc)
+    else:
+        raise AssertionError("unknown device profiles must be rejected")
