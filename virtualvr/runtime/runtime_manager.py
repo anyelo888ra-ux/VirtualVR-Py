@@ -12,6 +12,8 @@ class RuntimeManager:
             "local_simulation": True,
             "native_openxr_bridge": self.openxr.available,
             "configured_openxr_runtime": status["runtime_manifest_found"],
+            "openxr_manifest_valid": status["runtime_manifest_valid"],
+            "runtime_library_exists": status["runtime_library_exists"],
         }
 
     def openxr_status(self):
