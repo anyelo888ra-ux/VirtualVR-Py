@@ -10,7 +10,8 @@
 - Ensured repeated start/stop calls do not duplicate lifecycle events.
 - Expanded documentation for device profiles, operating-system scope, OpenXR limitations, and existing VR application paths.
 - Clarified that Quest 2, Quest 3, and Vision Pro/visionOS are simulation-reference profiles, not hardware integrations.
-- Added automated tests for lifecycle, input, pose events, and invalid input.
+- Added automated tests for lifecycle, input, pose events, invalid input, and release-update logic.
+- Added GitHub stable-release checking, exact-version PyPI installation, automatic pre-launch update/restart, and enable/disable controls.
 - Kept native OpenXR runtime, C/C++/C#/Lua bindings, physical tracking, and game integration explicitly out of scope for this release.
 
 ## 0.2.1 - 2026-12-31
