@@ -1,48 +1,61 @@
-# VirtualVR-Py 1.0.0 architecture and compatibility roadmap
+# VirtualVR-Py / VisionXR implementation roadmap
 
-VirtualVR-Py 1.0.0 consolidates the local Python simulator, device-reference profiles, CLI diagnostics, and release updater into a stable first milestone. The following implementation stages remain tracked inside the 1.x development plan; they are not represented as completed features.
+VirtualVR-Py remains the Python SDK and developer toolkit. **VisionXR** is the native runtime project name. The completed native code currently implements a small cross-language simulation core; it is not yet an OpenXR runtime.
 
 ## Milestone status
 
-| Original milestone | Scope | 1.0.0 status |
+| Milestone | Status | Delivered / remaining |
 |---|---|---|
-| 0.2.2 — Setup and Python SDK | Guided setup, OS detection, profile validation, stable Python event/input/pose API | Core Python setup and SDK improvements included; setup still does not install drivers or system runtimes |
-| 0.3.0 — OpenXR Tools | Runtime discovery, manifest validation, diagnostics, experimental native integration | Read-only discovery, manifest validation, and diagnostics included; native runtime integration not implemented |
-| 0.4.0 — Native Core | Shared C/C++ core, stable C ABI, Python native extension | Not implemented |
-| 0.5.0 — Multilanguage SDK | C, C++, C#, Lua SDKs, bindings, samples | Not implemented; no arbitrary Python-to-native translator is included |
+| 0.4.0 — Native Core C/C++ | **Core foundation implemented** | C ABI, lifecycle, simulated head pose, button state, CMake build, C and C++ smoke tests. Python extension and production hardening remain. |
+| 0.5.0 — SDK C, C++, C# and Lua | **Starter SDKs implemented** | C header, C++ RAII wrapper, C# P/Invoke starter, LuaJIT FFI starter. Full API parity, packaging, examples and cross-platform CI remain. |
+| VisionXR OpenXR runtime | **Not implemented** | Architecture documented. Loader-facing OpenXR entry points, sessions, graphics swapchains, frame submission, tracking, actions, manifest/install lifecycle and conformance remain. |
+| Real game integration | **Not implemented** | Adapter contract and verification policy documented. No game adapter is shipped or verified. |
 
-The 0.x milestone numbers are retained as historical planning labels. They do not imply that 0.2.2–0.5.0 were separately published packages.
+## Native Core 0.4.0
 
-## Planned native architecture
+The current ABI is in `native/include/visionxr_core.h` and implementation in
+`native/src/visionxr_core.c`. It provides:
+- context allocation and destruction;
+- start/stop lifecycle;
+- a simulated head-pose value;
+- a 64-button state bitset;
+- ABI version reporting.
 
-The intended long-term design is a language-neutral native core with a documented C ABI. Python, C++, C#, and Lua should bind to the same data model and lifecycle rather than maintaining incompatible simulators. A future translator may generate bindings or interoperability glue; it must not claim to translate arbitrary Python programs into equivalent C, C++, C#, or Lua.
+Build and test:
 
-The native runtime work must use official Khronos OpenXR interfaces and pass runtime conformance and application compatibility testing. A runtime manifest alone is not a working runtime.
+```sh
+cmake -S native -B build/native -DCMAKE_BUILD_TYPE=Release
+cmake --build build/native --config Release
+ctest --test-dir build/native --output-on-failure
+```
 
-## Device profile targets
+This core stores simulation state only. It does not access a headset, renderer, tracking sensor, or OpenXR loader.
 
-| Profile | Target | Current status |
-|---|---|---|
-| `generic` | Generic OpenXR-style development profile | Local simulation only |
-| `quest2` | Meta Quest 2 | Reference profile only; no device bridge/runtime |
-| `quest3` | Meta Quest 3 | Reference profile only; no device bridge/runtime |
-| `visionpro` | Apple Vision Pro / visionOS | Reference profile only; no visionOS runtime or hardware integration |
+## SDK 0.5.0
 
-A generic profile is useful for writing device-agnostic OpenXR application logic, but it does not make the simulator visible to games. Quest 2, Quest 3, and Vision Pro require their own supported hardware/software paths. visionOS is the platform operating system; Apple Vision Pro is the headset.
+- **C:** direct use of the stable C ABI header.
+- **C++:** small RAII wrapper around the C context.
+- **C#:** starter P/Invoke binding.
+- **Lua:** starter LuaJIT FFI module.
+- **Python:** existing pure-Python SDK remains available; a compiled binding to the native core is still pending.
 
-## Game integration policy
+The bindings are initial interoperability layers, not fully feature-equivalent SDK releases. A future binding generator may generate glue code; it will not translate arbitrary Python source into equivalent programs in other languages.
 
-Potential integration targets include Minecraft Java with Vivecraft, Roblox PC VR, VRChat PC, Unity and Unreal OpenXR applications, and other OpenXR titles. These are targets for future adapters and testing, not current VirtualVR-Py compatibility claims.
+## VisionXR OpenXR runtime
 
-An application may be listed as **Verified** only after a reproducible test records the VirtualVR-Py build, OS, runtime, application version, hardware, procedure, and result. We will not spoof vendor identity, bypass anti-cheat, or claim compatibility based only on a profile name.
+A separate runtime implementation is required. It must implement the official Khronos OpenXR loader/runtime contract, session state machine, graphics binding, swapchains, frame timing and submission, spaces, views, tracking, actions, events, and supported extensions. It must pass applicable conformance tests before being described as a functioning runtime.
 
-## Release quality gates
+The Generic profile will target device-agnostic OpenXR development. Quest 2, Quest 3, and Vision Pro remain simulation/reference profiles until there are real, supported device paths. A profile must never be used to impersonate a physical device.
 
-Before calling the native runtime and hardware integrations complete:
+## Real game integration
 
-1. Implement the native session, graphics swapchains, frame submission, tracking, and input paths.
-2. Provide a valid runtime manifest and explicit install/uninstall with rollback and user consent.
-3. Test on real target hardware and supported OS versions.
-4. Pass applicable OpenXR conformance tests.
-5. Publish reproducible per-game compatibility reports.
-6. Keep simulator-only functionality available when no headset or runtime is installed.
+Potential future test targets include Minecraft Java with Vivecraft, Roblox PC VR, VRChat PC, and Unity/Unreal OpenXR applications. No compatibility is claimed today. Each adapter must be opt-in, non-invasive, respect application security, and publish reproducible test evidence before a title can be marked verified.
+
+## Quality gates
+
+1. Native builds and ABI tests pass on supported Windows, Linux, and macOS toolchains.
+2. Language bindings have lifecycle, pose, and input parity tests.
+3. OpenXR runtime passes applicable Khronos conformance tests on target platforms.
+4. Device paths are tested with actual supported hardware.
+5. Game compatibility reports include exact versions, runtime, hardware, steps, and results.
+6. Installers never change the active system runtime or install drivers without explicit user consent.
