@@ -94,7 +94,13 @@ def setup(non_interactive=False) -> int:
     print(f"Selected edition: {edition}")
     print(f"Configuration saved to: {_config_file()}")
     print("Python environment check: passed")
-    print("Bundled device profiles: available")
+    try:
+        for profile_name in PROFILE_NAMES:
+            load_profile(profile_name)
+    except (FileNotFoundError, ValueError, json.JSONDecodeError) as exc:
+        print(f"Profile validation failed: {exc}")
+        return 2
+    print(f"Bundled device profiles: {len(PROFILE_NAMES)} validated")
     print("Setup saves preferences only; it does not install drivers,")
     print("enable an OpenXR runtime, or change privileged system settings.")
     return 0
@@ -116,13 +122,13 @@ def main(argv=None):
     sub.add_parser("doctor", help="Run non-invasive environment diagnostics")
 
     p_profiles = sub.add_parser("profiles", help="List or inspect simulation-reference profiles")
-    p_profiles.add_argument("action", choices=["list", "show"], nargs="?", default="list")
+    p_profiles.add_argument("action", choices=["list", "show", "validate"], nargs="?", default="list")
     p_profiles.add_argument("name", nargs="?", choices=PROFILE_NAMES)
 
     p_openxr = sub.add_parser("openxr", help="Inspect OpenXR runtime configuration")
-    p_openxr.add_subparsers(dest="openxr_action", required=True).add_parser(
-        "status", help="Show the configured OpenXR runtime manifest"
-    )
+    openxr_actions = p_openxr.add_subparsers(dest="openxr_action", required=True)
+    openxr_actions.add_parser("status", help="Show the configured OpenXR runtime manifest")
+    openxr_actions.add_parser("validate", help="Validate manifest fields and runtime library path")
 
     p_update = sub.add_parser("update", help="Check or install the latest stable GitHub release")
     p_update.add_argument(
@@ -178,6 +184,19 @@ def main(argv=None):
         return 0
 
     if args.command == "profiles":
+        if args.action == "validate":
+            failures = []
+            for name in PROFILE_NAMES:
+                try:
+                    profile = load_profile(name)
+                    if profile.get("id") != name:
+                        raise ValueError("profile id does not match its filename")
+                    print(f"[OK] {name}: {profile.get('display_name', name)}")
+                except (FileNotFoundError, ValueError, json.JSONDecodeError) as exc:
+                    failures.append(f"{name}: {exc}")
+                    print(f"[ERROR] {name}: {exc}")
+            print(f"Validated {len(PROFILE_NAMES) - len(failures)}/{len(PROFILE_NAMES)} profiles.")
+            return 1 if failures else 0
         if args.action == "show":
             if not args.name:
                 parser.error("profiles show requires a profile name")
@@ -203,7 +222,10 @@ def main(argv=None):
         }, indent=2))
         return 0
     if args.command == "openxr":
-        print(json.dumps(RuntimeManager().openxr_status(), indent=2))
+        status = RuntimeManager().openxr_status()
+        print(json.dumps(status, indent=2))
+        if args.openxr_action == "validate":
+            return 0 if status["runtime_manifest_valid"] else 2
         return 0
     if args.command == "doctor":
         status = RuntimeManager().openxr_status()
@@ -213,6 +235,12 @@ def main(argv=None):
         print(f"Edition: {_read_settings().get('edition', 'not configured')}")
         print(f"Bundled profiles: {len(PROFILE_NAMES)}")
         print(f"OpenXR runtime manifest: {'found' if status['runtime_manifest_found'] else 'not found'}")
+        validation = "valid" if status["runtime_manifest_valid"] else (
+            "invalid" if status["runtime_manifest_found"] else "not available"
+        )
+        print(f"OpenXR manifest validation: {validation}")
+        if status["runtime_library_exists"] is not None:
+            print(f"OpenXR runtime library exists: {status['runtime_library_exists']}")
         print("VirtualVR native OpenXR runtime: not implemented")
         print("Physical headset connection: not implemented")
         print("System changes: none")
