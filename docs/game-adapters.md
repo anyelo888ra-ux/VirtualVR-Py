@@ -32,3 +32,20 @@ Before a game can be marked verified, record:
 - known limitations and logs.
 
 Use `experimental` until this evidence exists.
+
+
+## Repository integration registry
+
+The project now exposes a declarative registry for future targets and a CLI to
+inspect it without probing or modifying installed games:
+
+```bash
+virtualvr games list
+virtualvr games inspect minecraft-java-vivecraft
+virtualvr games validate
+```
+
+Registry entries are marked `planned`. They describe requirements and known
+boundaries only; they do not install mods, inject into processes, change game
+settings, or claim compatibility. Each future adapter must be implemented and
+tested independently against a supported runtime and actual hardware.
