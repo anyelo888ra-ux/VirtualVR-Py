@@ -1,0 +1,59 @@
+name: Feature request
+description: Propose a feature or a change to VirtualVR-Py
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Select all requested areas. Explain the exact behavior you want; checked boxes help route the work but do not replace the description.
+  - type: checkboxes
+    id: areas
+    attributes:
+      label: What should be changed? Select all that apply.
+      options:
+        - label: Python SDK / core simulation
+        - label: Windows Personal
+        - label: Windows Business / Early Access
+        - label: Linux Business Server
+        - label: macOS research (support is not confirmed)
+        - label: CLI / pip installation / setup
+        - label: Debugger / user interface
+        - label: Device profiles
+        - label: OpenXR / native runtime
+        - label: Game integrations
+        - label: Documentation / examples
+        - label: Tests / CI / packaging
+        - label: Security / privacy
+  - type: textarea
+    id: goal
+    attributes:
+      label: What do you want VirtualVR-Py to do?
+      description: Describe the desired result in your own words.
+      placeholder: I want VirtualVR-Py to...
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected behavior and example
+      description: Include commands, API examples, UI behavior, or sample output if useful.
+    validations:
+      required: true
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Constraints and acceptance criteria
+      options:
+        - label: Keep the Python 3.10+ baseline
+        - label: Keep Personal focused on stable features
+        - label: Business may receive opt-in experimental features first
+        - label: Do not claim OpenXR/game compatibility without tests
+        - label: Do not silently install drivers or change privileged system settings
+        - label: Add automated tests
+        - label: Update documentation
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or additional context
+      description: Any design ideas, limitations, or related projects?
